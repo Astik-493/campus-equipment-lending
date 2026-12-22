@@ -1,0 +1,101 @@
+package edu.sst.campusequipmentlending.service;
+
+import edu.sst.campusequipmentlending.dto.*;
+import edu.sst.campusequipmentlending.entity.LendingDeskProfile;
+import edu.sst.campusequipmentlending.repository.LendingDeskProfileRepository;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+
+@Service
+@Transactional
+public class LendingDeskProfileService {
+    private final LendingDeskProfileRepository profiles;
+
+    public LendingDeskProfileService(LendingDeskProfileRepository profiles) {
+        this.profiles = profiles;
+    }
+
+    public LendingDeskProfileResponse create(LendingDeskProfileCreateRequest request) {
+        LendingDeskProfile profile = new LendingDeskProfile();
+        profile.setDeskName(request.getDeskName());
+        setEmail(profile, request.getEmail());
+        profile.setEquipmentSummary(request.getEquipmentSummary());
+        profile.getTags().addAll(request.getTags());
+        return saveProfile(profile);
+    }
+
+    public LendingDeskProfileResponse replace(Long id, LendingDeskProfileReplaceRequest request) {
+        LendingDeskProfile profile = requireProfile(id);
+        profile.setDeskName(request.getDeskName());
+        setEmail(profile, request.getEmail());
+        profile.setEquipmentSummary(request.getEquipmentSummary());
+        profile.getTags().clear();
+        profile.getTags().addAll(request.getTags());
+        return saveProfile(profile);
+    }
+
+    public LendingDeskProfileResponse patch(Long id, LendingDeskProfilePatchRequest request) {
+        LendingDeskProfile profile = requireProfile(id);
+        if (request.getDeskName() != null) {
+            profile.setDeskName(request.getDeskName());
+        }
+        if (request.getEmail() != null) {
+            setEmail(profile, request.getEmail());
+        }
+        if (request.getEquipmentSummary() != null) {
+            profile.setEquipmentSummary(request.getEquipmentSummary());
+        }
+        if (request.getTags() != null) {
+            profile.getTags().clear();
+            profile.getTags().addAll(request.getTags());
+        }
+        return saveProfile(profile);
+    }
+
+    public List<LendingDeskProfileResponse> findAll() {
+        return profiles.findAll().stream().map(this::toResponse).toList();
+    }
+
+    public LendingDeskProfileResponse findById(Long id) {
+        return toResponse(requireProfile(id));
+    }
+
+    public List<LendingDeskProfileResponse> searchByTag(String tag) {
+        return profiles.findDistinctByTag(tag).stream().map(this::toResponse).toList();
+    }
+
+    private void setEmail(LendingDeskProfile profile, String email) {
+        String normalized = email.toLowerCase(Locale.ROOT);
+        if (profiles.findByEmailIgnoreCase(normalized)
+                .filter(existing -> !existing.getId().equals(profile.getId())).isPresent()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Email already in use");
+        }
+        profile.setEmail(normalized);
+    }
+
+    private LendingDeskProfileResponse saveProfile(LendingDeskProfile profile) {
+        try {
+            // Flush here so a concurrent duplicate is caught before the transaction ends.
+            return toResponse(profiles.saveAndFlush(profile));
+        } catch (DataIntegrityViolationException ex) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Email already in use", ex);
+        }
+    }
+
+    private LendingDeskProfile requireProfile(Long id) {
+        return profiles.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Desk not found"));
+    }
+
+    private LendingDeskProfileResponse toResponse(LendingDeskProfile profile) {
+        return new LendingDeskProfileResponse(profile.getId(), profile.getDeskName(),
+                profile.getEmail(), profile.getEquipmentSummary(), Set.copyOf(profile.getTags()));
+    }
+}
