@@ -10,7 +10,6 @@ import edu.sst.campusequipmentlending.repository.LendingDeskProfileRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
 import java.util.Set;
 
 @Service
@@ -61,21 +60,25 @@ public class EquipmentItemService {
         return toResponse(items.save(item));
     }
 
-    public List<EquipmentItemResponse> findAll() {
-        return items.findAll().stream().map(this::toResponse).toList();
+    public EquipmentItemPageResponse findAll(PageParameters paging) {
+        var result = CollectionQueries.fetch(paging, items::findAll);
+        return new EquipmentItemPageResponse(result.map(this::toResponse));
     }
 
     public EquipmentItemResponse findById(Long id) {
         return toResponse(requireItem(id));
     }
 
-    public List<EquipmentItemResponse> searchByTag(String tag) {
-        return items.findDistinctByTag(tag).stream().map(this::toResponse).toList();
+    public EquipmentItemPageResponse searchByTag(String tag, PageParameters paging) {
+        String term = CollectionQueries.normalizeTag(tag);
+        var result = CollectionQueries.fetch(paging, page -> items.findDistinctByTag(term, page));
+        return new EquipmentItemPageResponse(result.map(this::toResponse));
     }
 
-    public List<EquipmentItemResponse> findByOwnerId(Long ownerId) {
+    public EquipmentItemPageResponse findByOwnerId(Long ownerId, PageParameters paging) {
         requireProfile(ownerId);
-        return items.findByOwner_Id(ownerId).stream().map(this::toResponse).toList();
+        var result = CollectionQueries.fetch(paging, page -> items.findByOwner_Id(ownerId, page));
+        return new EquipmentItemPageResponse(result.map(this::toResponse));
     }
 
     private EquipmentItem requireItem(Long id) {

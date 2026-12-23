@@ -8,8 +8,6 @@ import jakarta.validation.constraints.Positive;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
-
 @RestController
 @RequestMapping("/api/profiles")
 public class LendingDeskProfileController {
@@ -26,8 +24,8 @@ public class LendingDeskProfileController {
     }
 
     @GetMapping
-    public List<LendingDeskProfileResponse> findAll() {
-        return service.findAll();
+    public LendingDeskProfilePageResponse findAll(@Valid @ModelAttribute PageParameters paging) {
+        return service.findAll(paging);
     }
 
     @GetMapping("/{id}")
@@ -48,7 +46,8 @@ public class LendingDeskProfileController {
     }
 
     @GetMapping("/search")
-    public List<LendingDeskProfileResponse> searchByTag(@RequestParam @NotBlank String tag) {
-        return service.searchByTag(tag);
+    public LendingDeskProfilePageResponse searchByTag(@RequestParam @NotBlank String tag,
+            @Valid @ModelAttribute PageParameters paging) {
+        return service.searchByTag(tag, paging);
     }
 }

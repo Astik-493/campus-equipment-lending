@@ -58,7 +58,8 @@ public class GlobalExceptionHandler {
             MethodArgumentNotValidException ex, HttpServletRequest request) {
         Map<String, String> errors = new LinkedHashMap<>();
         for (FieldError field : ex.getBindingResult().getFieldErrors()) {
-            errors.putIfAbsent(field.getField(), field.getDefaultMessage());
+            errors.putIfAbsent(field.getField(),
+                    field.isBindingFailure() ? "Invalid parameter type" : field.getDefaultMessage());
         }
         return error(HttpStatus.BAD_REQUEST, "Validation failed", request, errors);
     }

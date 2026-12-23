@@ -16,6 +16,7 @@ public record LendingDeskProfilePageResponse(
     public LendingDeskProfilePageResponse(Page<LendingDeskProfileResponse> result) {
         this(result.getContent(), result.getNumber(), result.getSize(),
                 result.getTotalElements(), result.getTotalPages(),
-                result.isFirst() || result.getTotalElements() == 0, result.isLast());
+                result.isFirst() || result.getTotalElements() == 0,
+                result.getNumber() >= result.getTotalPages() - 1);
     }
 }

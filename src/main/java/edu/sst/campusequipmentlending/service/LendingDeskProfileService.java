@@ -10,7 +10,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.sql.SQLException;
-import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
@@ -60,16 +59,19 @@ public class LendingDeskProfileService {
         return saveProfile(profile);
     }
 
-    public List<LendingDeskProfileResponse> findAll() {
-        return profiles.findAll().stream().map(this::toResponse).toList();
+    public LendingDeskProfilePageResponse findAll(PageParameters paging) {
+        var result = CollectionQueries.fetch(paging, profiles::findAll);
+        return new LendingDeskProfilePageResponse(result.map(this::toResponse));
     }
 
     public LendingDeskProfileResponse findById(Long id) {
         return toResponse(requireProfile(id));
     }
 
-    public List<LendingDeskProfileResponse> searchByTag(String tag) {
-        return profiles.findDistinctByTag(tag).stream().map(this::toResponse).toList();
+    public LendingDeskProfilePageResponse searchByTag(String tag, PageParameters paging) {
+        String term = CollectionQueries.normalizeTag(tag);
+        var result = CollectionQueries.fetch(paging, page -> profiles.findDistinctByTag(term, page));
+        return new LendingDeskProfilePageResponse(result.map(this::toResponse));
     }
 
     private void setEmail(LendingDeskProfile profile, String email) {

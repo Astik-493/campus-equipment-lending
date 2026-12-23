@@ -8,8 +8,6 @@ import jakarta.validation.constraints.Positive;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
-
 @RestController
 @RequestMapping("/api/listings")
 public class EquipmentItemController {
@@ -26,8 +24,8 @@ public class EquipmentItemController {
     }
 
     @GetMapping
-    public List<EquipmentItemResponse> findAll() {
-        return service.findAll();
+    public EquipmentItemPageResponse findAll(@Valid @ModelAttribute PageParameters paging) {
+        return service.findAll(paging);
     }
 
     @GetMapping("/{id}")
@@ -48,12 +46,14 @@ public class EquipmentItemController {
     }
 
     @GetMapping("/search")
-    public List<EquipmentItemResponse> searchByTag(@RequestParam @NotBlank String tag) {
-        return service.searchByTag(tag);
+    public EquipmentItemPageResponse searchByTag(@RequestParam @NotBlank String tag,
+            @Valid @ModelAttribute PageParameters paging) {
+        return service.searchByTag(tag, paging);
     }
 
     @GetMapping("/by-owner/{ownerId}")
-    public List<EquipmentItemResponse> findByOwnerId(@PathVariable @Positive Long ownerId) {
-        return service.findByOwnerId(ownerId);
+    public EquipmentItemPageResponse findByOwnerId(@PathVariable @Positive Long ownerId,
+            @Valid @ModelAttribute PageParameters paging) {
+        return service.findByOwnerId(ownerId, paging);
     }
 }
