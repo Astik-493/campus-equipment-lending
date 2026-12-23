@@ -14,7 +14,7 @@ public class EquipmentItem {
     @Column(nullable = false)
     private String assetName;
 
-    @Column(nullable = false)
+    @Column(nullable = false, length = 1000)
     private String description;
 
     @ElementCollection

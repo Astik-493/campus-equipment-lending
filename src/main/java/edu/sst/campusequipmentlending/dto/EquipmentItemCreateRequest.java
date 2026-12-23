@@ -2,19 +2,20 @@ package edu.sst.campusequipmentlending.dto;
 
 import jakarta.validation.constraints.*;
 
-import java.util.Set;
+import java.util.List;
 
 public class EquipmentItemCreateRequest {
     @NotBlank
-    @Size(max = 255)
+    @Size(min = 2, max = 100)
     private String assetName;
 
     @NotBlank
-    @Size(max = 255)
+    @Size(min = 5, max = 1000)
     private String description;
 
     @NotNull
-    private Set<@NotBlank @Size(max = 255) String> tags;
+    @Size(max = 10)
+    private List<@NotBlank @Size(max = 40) String> tags;
 
     @NotNull
     @Positive
@@ -28,7 +29,7 @@ public class EquipmentItemCreateRequest {
     }
 
     public void setAssetName(String assetName) {
-        this.assetName = assetName;
+        this.assetName = assetName == null ? null : assetName.strip();
     }
 
     public String getDescription() {
@@ -36,15 +37,16 @@ public class EquipmentItemCreateRequest {
     }
 
     public void setDescription(String description) {
-        this.description = description;
+        this.description = description == null ? null : description.strip();
     }
 
-    public Set<String> getTags() {
+    public List<String> getTags() {
         return tags;
     }
 
-    public void setTags(Set<String> tags) {
-        this.tags = tags;
+    public void setTags(List<String> tags) {
+        this.tags = tags == null ? null : tags.stream()
+                .map(tag -> tag == null ? null : tag.strip()).toList();
     }
 
     public Long getOwnerId() {

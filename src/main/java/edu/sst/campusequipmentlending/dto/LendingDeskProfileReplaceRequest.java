@@ -2,24 +2,25 @@ package edu.sst.campusequipmentlending.dto;
 
 import jakarta.validation.constraints.*;
 
-import java.util.Set;
+import java.util.List;
 
 public class LendingDeskProfileReplaceRequest {
     @NotBlank
-    @Size(max = 255)
+    @Size(min = 2, max = 100)
     private String deskName;
 
     @NotBlank
-    @Size(max = 255)
+    @Size(max = 254)
     @Email
     private String email;
 
     @NotBlank
-    @Size(max = 255)
+    @Size(min = 5, max = 1000)
     private String equipmentSummary;
 
     @NotNull
-    private Set<@NotBlank @Size(max = 255) String> tags;
+    @Size(max = 10)
+    private List<@NotBlank @Size(max = 40) String> tags;
 
     public LendingDeskProfileReplaceRequest() {
     }
@@ -29,7 +30,7 @@ public class LendingDeskProfileReplaceRequest {
     }
 
     public void setDeskName(String deskName) {
-        this.deskName = deskName;
+        this.deskName = deskName == null ? null : deskName.strip();
     }
 
     public String getEmail() {
@@ -45,14 +46,15 @@ public class LendingDeskProfileReplaceRequest {
     }
 
     public void setEquipmentSummary(String equipmentSummary) {
-        this.equipmentSummary = equipmentSummary;
+        this.equipmentSummary = equipmentSummary == null ? null : equipmentSummary.strip();
     }
 
-    public Set<String> getTags() {
+    public List<String> getTags() {
         return tags;
     }
 
-    public void setTags(Set<String> tags) {
-        this.tags = tags;
+    public void setTags(List<String> tags) {
+        this.tags = tags == null ? null : tags.stream()
+                .map(tag -> tag == null ? null : tag.strip()).toList();
     }
 }
