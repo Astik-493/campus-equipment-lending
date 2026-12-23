@@ -3,12 +3,12 @@ package edu.sst.campusequipmentlending.service;
 import edu.sst.campusequipmentlending.dto.*;
 import edu.sst.campusequipmentlending.entity.EquipmentItem;
 import edu.sst.campusequipmentlending.entity.LendingDeskProfile;
+import edu.sst.campusequipmentlending.exception.EquipmentItemNotFoundException;
+import edu.sst.campusequipmentlending.exception.LendingDeskProfileNotFoundException;
 import edu.sst.campusequipmentlending.repository.EquipmentItemRepository;
 import edu.sst.campusequipmentlending.repository.LendingDeskProfileRepository;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Set;
@@ -80,12 +80,12 @@ public class EquipmentItemService {
 
     private EquipmentItem requireItem(Long id) {
         return items.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Listing not found"));
+                .orElseThrow(() -> new EquipmentItemNotFoundException(id));
     }
 
     private LendingDeskProfile requireProfile(Long id) {
         return profiles.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Desk not found"));
+                .orElseThrow(() -> new LendingDeskProfileNotFoundException(id));
     }
 
     private EquipmentItemResponse toResponse(EquipmentItem item) {
